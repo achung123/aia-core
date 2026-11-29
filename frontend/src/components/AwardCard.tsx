@@ -1,4 +1,5 @@
 import type React from 'react';
+import { theme } from '../theme';
 
 export interface AwardCardProps {
   emoji: string;
@@ -47,7 +48,7 @@ const styles: Record<string, React.CSSProperties> = {
     justifyContent: 'center',
     padding: '16px 12px',
     background: '#1a1a1a',
-    borderRadius: '12px',
+    borderRadius: '8px',
     border: '1px solid #333',
     textAlign: 'center',
     height: '100%',
@@ -77,16 +78,16 @@ const styles: Record<string, React.CSSProperties> = {
   },
   statValue: {
     fontSize: '1.25rem',
-    fontWeight: 700,
+    fontWeight: 600,
     color: '#fff',
   },
   statValueMuted: {
     fontSize: '1.25rem',
-    fontWeight: 700,
-    color: '#9ca3af',
+    fontWeight: 600,
+    color: theme.muted,
   },
   statLabel: {
     fontSize: '0.7rem',
-    color: '#9ca3af',
+    color: theme.muted,
   },
 };

@@ -1,14 +1,15 @@
 import type { CommunityCards, Player } from '../stores/dealerStore.ts';
+import { theme } from '../theme';
 
 const statusColors: Record<string, string> = {
   playing: '#ffffff',
-  won: '#bbf7d0',
-  folded: '#fecaca',
-  lost: '#fed7aa',
-  not_playing: '#e5e7eb',
-  pending: '#fef08a',
-  joined: '#bbf7d0',
-  handed_back: '#fef08a',
+  won: 'rgba(34, 197, 94, 0.18)',
+  folded: 'rgba(220, 38, 38, 0.2)',
+  lost: 'rgba(234, 88, 12, 0.18)',
+  not_playing: theme.textSecondary,
+  pending: 'rgba(250, 204, 21, 0.14)',
+  joined: 'rgba(34, 197, 94, 0.18)',
+  handed_back: 'rgba(250, 204, 21, 0.14)',
 };
 
 function formatStatus(status: string, outcomeStreet: string | null): string {
@@ -47,7 +48,7 @@ export function PlayerGrid({ players, community, onTileSelect, onDirectOutcome, 
           onClick={() => onTileSelect('flop')}
         >
           <span style={styles.tileName}>Flop</span>
-          {community.flopRecorded && <span style={styles.check}>✅</span>}
+          {community.flopRecorded && <span style={styles.check}>✓</span>}
         </button>
         <button
           data-testid="turn-tile"
@@ -59,7 +60,7 @@ export function PlayerGrid({ players, community, onTileSelect, onDirectOutcome, 
           disabled={!community.flopRecorded}
         >
           <span style={styles.tileName}>Turn</span>
-          {community.turnRecorded && <span style={styles.check}>✅</span>}
+          {community.turnRecorded && <span style={styles.check}>✓</span>}
         </button>
         <button
           data-testid="river-tile"
@@ -71,7 +72,7 @@ export function PlayerGrid({ players, community, onTileSelect, onDirectOutcome, 
           disabled={!community.turnRecorded}
         >
           <span style={styles.tileName}>River</span>
-          {community.riverRecorded && <span style={styles.check}>✅</span>}
+          {community.riverRecorded && <span style={styles.check}>✓</span>}
         </button>
       </div>
 
@@ -99,7 +100,7 @@ export function PlayerGrid({ players, community, onTileSelect, onDirectOutcome, 
               </button>
               <div style={styles.statusCol}>
                 <span style={styles.statusText}>
-                  {needsAction ? '⚠️ Decide outcome' : formatStatus(player.status, player.outcomeStreet)}
+                  {needsAction ? 'Decide outcome' : formatStatus(player.status, player.outcomeStreet)}
                 </span>
                 {showOutcomeBtn && (
                   <button
@@ -166,11 +167,11 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: '1.1rem',
-    fontWeight: 'bold',
-    border: '2px solid #c7d2fe',
-    borderRadius: '12px',
-    background: '#eef2ff',
-    color: '#312e81',
+    fontWeight: 600,
+    border: `2px solid ${theme.accentBorder}`,
+    borderRadius: '8px',
+    background: theme.accentTint,
+    color: theme.text,
     cursor: 'pointer',
     padding: '0.75rem 0.5rem',
     WebkitTapHighlightColor: 'transparent',
@@ -187,11 +188,11 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: '1.1rem',
-    fontWeight: 'bold',
-    border: '2px solid #c7d2fe',
-    borderRadius: '12px',
-    background: '#eef2ff',
-    color: '#312e81',
+    fontWeight: 600,
+    border: `2px solid ${theme.accentBorder}`,
+    borderRadius: '8px',
+    background: theme.accentTint,
+    color: theme.text,
     cursor: 'pointer',
     padding: '0.75rem 1rem',
     marginBottom: '0.75rem',
@@ -205,8 +206,8 @@ const styles: Record<string, React.CSSProperties> = {
   playerRow: {
     display: 'flex',
     alignItems: 'center',
-    border: '2px solid #c7d2fe',
-    borderRadius: '12px',
+    border: `2px solid ${theme.accentBorder}`,
+    borderRadius: '8px',
     overflow: 'hidden',
     minHeight: '56px',
   },
@@ -217,10 +218,10 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '0.5rem',
     padding: '0.75rem 1rem',
     fontSize: '1.1rem',
-    fontWeight: 'bold',
+    fontWeight: 600,
     border: 'none',
     background: 'transparent',
-    color: '#312e81',
+    color: theme.text,
     cursor: 'pointer',
     WebkitTapHighlightColor: 'transparent',
     minHeight: '48px',
@@ -239,7 +240,7 @@ const styles: Record<string, React.CSSProperties> = {
   statusText: {
     fontSize: '0.85rem',
     fontWeight: '600',
-    color: '#555',
+    color: theme.muted,
     textTransform: 'capitalize',
   },
   inlineCheck: {
@@ -257,7 +258,7 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: '0.9rem',
     border: 'none',
     borderRadius: '6px',
-    background: '#e0e7ff',
+    background: theme.accentTint,
     cursor: 'pointer',
     display: 'flex',
     alignItems: 'center',
@@ -269,7 +270,7 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '0.75rem',
     minHeight: '48px',
     fontSize: '1.1rem',
-    fontWeight: 'bold',
+    fontWeight: 600,
     border: 'none',
     borderRadius: '8px',
     background: '#16a34a',
@@ -281,10 +282,10 @@ const styles: Record<string, React.CSSProperties> = {
     padding: '0.25rem 0.6rem',
     fontSize: '0.75rem',
     fontWeight: '600',
-    border: '1px solid #9ca3af',
+    border: `1px solid ${theme.muted}`,
     borderRadius: '6px',
-    background: '#e5e7eb',
-    color: '#374151',
+    background: theme.raisedHover,
+    color: theme.textSecondary,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
     WebkitTapHighlightColor: 'transparent',

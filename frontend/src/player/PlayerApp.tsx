@@ -18,6 +18,8 @@ import { DetectionReview } from '../dealer/DetectionReview.tsx';
 import { PlayerActionButtons } from './PlayerActionButtons.tsx';
 import { usePolling } from '../hooks/usePolling.ts';
 import { usePlayerStore } from '../stores/playerStore';
+import { theme } from '../theme';
+import { PlayerTableEmbed } from './PlayerTableEmbed.tsx';
 
 export const PLAYER_SESSION_KEY = 'aia-player-session';
 
@@ -69,7 +71,7 @@ function PlayerStatusView({ status, onCapture }: PlayerStatusViewProps) {
     case 'pending':
       return (
         <div>
-          <p style={{ color: '#ca8a04' }}>Your turn! Capture your cards.</p>
+          <p style={{ color: theme.warningText }}>Your turn! Capture your cards.</p>
           <button
             data-testid="capture-cards-btn"
             style={styles.captureBtn}
@@ -90,13 +92,16 @@ function PlayerStatusView({ status, onCapture }: PlayerStatusViewProps) {
     case 'handed_back':
       return <p style={{ color: '#60a5fa' }}>Waiting for dealer decision…</p>;
     case 'won':
-      return <p style={{ color: '#4ade80' }}>You won! 🏆</p>;
+      return <p style={{ color: '#4ade80' }}>You won</p>;
     case 'lost':
-      return <p style={{ color: '#94a3b8' }}>You lost.</p>;
+      return <p style={{ color: theme.muted }}>You lost.</p>;
     default:
-      return <p style={{ color: '#94a3b8' }}>Waiting for hand…</p>;
+      return <p style={{ color: theme.muted }}>Waiting for hand…</p>;
   }
 }
+
+// Environments without WebGL (tests, very old browsers) just skip the table.
+const canRenderWebGL = typeof WebGLRenderingContext !== 'undefined';
 
 export function PlayerApp() {
   const [step, setStep] = useState<PlayerStep>('gameSelect');
@@ -302,7 +307,7 @@ export function PlayerApp() {
     if (!playerName) {
       return (
         <div style={styles.container}>
-          <p style={{ color: '#94a3b8', margin: '0 0 0.25rem', fontSize: '0.85rem' }}>Game #{gameId}</p>
+          <p style={{ color: theme.muted, margin: '0 0 0.25rem', fontSize: '0.85rem' }}>Game #{gameId}</p>
           <p data-testid="no-player-selected">Select your name from the dropdown above.</p>
           <button
             data-testid="leave-game-btn"
@@ -315,21 +320,31 @@ export function PlayerApp() {
       );
     }
 
-    const stackColor = runningTotal === null ? '#94a3b8' : runningTotal > 0 ? '#4ade80' : runningTotal < 0 ? '#f87171' : '#e2e8f0';
+    const stackColor = runningTotal === null ? theme.muted : runningTotal > 0 ? '#4ade80' : runningTotal < 0 ? '#f87171' : theme.text;
 
     return (
-      <div style={styles.container}>
-        <p style={{ color: '#94a3b8', margin: '0 0 0.25rem', fontSize: '0.85rem' }}>Game #{gameId}</p>
-        <h2 style={styles.playerName}>{playerName}</h2>
-        {runningTotal !== null && (
-          <p
-            data-testid="player-stack"
-            style={{ color: stackColor, fontWeight: 700, fontSize: '1.1rem', margin: '0 0 0.5rem' }}
-          >
-            Stack: {runningTotal < 0 ? `-$${Math.abs(runningTotal).toFixed(2)}` : `$${runningTotal.toFixed(2)}`}
+      <div style={{ ...styles.container, paddingBottom: playerStatus === 'joined' && isMyTurn ? '13rem' : styles.container.padding }}>
+        <p style={styles.eyebrow}>
+          Game #{gameId}{handNumber ? ` · Hand #${handNumber}` : ''}
+        </p>
+        <div style={styles.headerRow}>
+          <h2 style={styles.playerName}>{playerName}</h2>
+          {runningTotal !== null && (
+            <p data-testid="player-stack" style={{ ...styles.stack, color: stackColor }}>
+              Stack: {runningTotal < 0 ? `-$${Math.abs(runningTotal).toFixed(2)}` : `$${runningTotal.toFixed(2)}`}
+            </p>
+          )}
+        </div>
+
+        {handNumber && !noActiveHand && (
+          <p data-testid="player-pot" style={styles.potLine}>
+            In the pot <span style={styles.potAmount}>${pot.toFixed(2)}</span>
           </p>
         )}
-        {handNumber && <p style={{ color: '#64748b', margin: '0 0 0.75rem', fontSize: '0.85rem' }}>Hand #{handNumber}</p>}
+
+        {!captureStep && !noActiveHand && handNumber && gameId && canRenderWebGL && (
+          <PlayerTableEmbed gameId={gameId} playerName={playerName} />
+        )}
 
         {captureStep === 'camera' && gameId && (
           <CameraCapture
@@ -354,10 +369,10 @@ export function PlayerApp() {
         {!captureStep && (
           <>
             {noActiveHand && (
-              <p data-testid="no-active-hand" style={{ color: '#94a3b8' }}>No hands yet — waiting for dealer</p>
+              <p data-testid="no-active-hand" style={{ color: theme.muted }}>No hands yet — waiting for dealer</p>
             )}
             {playerReconnecting && (
-              <p data-testid="player-reconnecting" style={{ color: '#ca8a04', fontSize: '0.85rem' }}>Reconnecting…</p>
+              <p data-testid="player-reconnecting" style={{ color: theme.warningText, fontSize: '0.85rem' }}>Reconnecting…</p>
             )}
             {!noActiveHand && (
               <>
@@ -366,6 +381,7 @@ export function PlayerApp() {
               onCapture={handleStartCapture}
             />
             {playerStatus === 'joined' && handNumber && isMyTurn && (
+              <div data-testid="action-dock" style={styles.dock}>
               <PlayerActionButtons
                 expectedActionIndex={actionIndex}
                 gameId={gameId!}
@@ -383,9 +399,10 @@ export function PlayerApp() {
                   triggerPlayerPoll();
                 }}
               />
+              </div>
             )}
             {playerStatus === 'joined' && handNumber && !isMyTurn && (
-              <p data-testid="waiting-turn" style={{ color: '#ca8a04' }}>Waiting for your turn…</p>
+              <p data-testid="waiting-turn" style={{ color: theme.warningText }}>Waiting for your turn…</p>
             )}
             {captureError && (
               <div style={styles.error}>
@@ -404,17 +421,18 @@ export function PlayerApp() {
           </>
         )}
 
-        <button
-          data-testid="table-view-btn"
-          style={styles.tableViewBtn}
-          onClick={() => {
-            window.location.hash = `#/player/table?game=${gameId}&player=${encodeURIComponent(playerName)}`;
-          }}
-        >
-          🎬 Table View
-        </button>
-
-        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+        <div style={styles.secondaryRow}>
+          {!canRenderWebGL && (
+            <button
+              data-testid="table-view-btn"
+              style={styles.tableViewBtn}
+              onClick={() => {
+                window.location.hash = `#/player/table?game=${gameId}&player=${encodeURIComponent(playerName)}`;
+              }}
+            >
+              Table View
+            </button>
+          )}
           <button
             data-testid="leave-game-btn"
             style={styles.changeBtn}
@@ -474,10 +492,11 @@ const styles: Record<string, CSSProperties> = {
     color: '#e2e8f0',
   },
   playerName: {
+    fontFamily: 'var(--heading)',
     fontSize: '1.6rem',
-    fontWeight: 700,
-    margin: '0 0 0.25rem',
-    color: '#f1f5f9',
+    fontWeight: 500,
+    margin: 0,
+    color: theme.text,
   },
   error: {
     color: '#f87171',
@@ -493,10 +512,10 @@ const styles: Record<string, CSSProperties> = {
     flexDirection: 'column',
     gap: '0.4rem',
     padding: '1rem',
-    borderRadius: '12px',
-    border: '2px solid #6366f1',
-    background: 'rgba(99, 102, 241, 0.12)',
-    color: '#c7d2fe',
+    borderRadius: '8px',
+    border: `2px solid ${theme.accent}`,
+    background: theme.accentTint,
+    color: theme.accentSoft,
     cursor: 'pointer',
     textAlign: 'left',
     width: '100%',
@@ -504,13 +523,13 @@ const styles: Record<string, CSSProperties> = {
     WebkitTapHighlightColor: 'transparent',
   },
   cardDate: {
-    fontWeight: 'bold',
+    fontWeight: 600,
     fontSize: '1.1rem',
   },
   gameId: {
     fontWeight: 'normal',
     fontSize: '0.85rem',
-    color: '#94a3b8',
+    color: theme.muted,
   },
   cardDetails: {
     display: 'flex',
@@ -522,9 +541,9 @@ const styles: Record<string, CSSProperties> = {
     padding: '0.6rem 1rem',
     minHeight: '44px',
     borderRadius: '8px',
-    border: '1px solid #2e303a',
-    background: '#1e1f2b',
-    color: '#94a3b8',
+    border: `1px solid ${theme.border}`,
+    background: theme.surface,
+    color: theme.muted,
     cursor: 'pointer',
     fontSize: '0.9rem',
   },
@@ -535,24 +554,77 @@ const styles: Record<string, CSSProperties> = {
     minWidth: '48px',
     width: '100%',
     fontSize: '1rem',
-    fontWeight: 'bold',
+    fontWeight: 600,
     border: 'none',
     borderRadius: '8px',
-    background: '#4f46e5',
+    background: theme.accent,
     color: '#fff',
     cursor: 'pointer',
   },
   tableViewBtn: {
-    marginTop: '1rem',
-    padding: '0.75rem 1.5rem',
-    minHeight: '48px',
-    width: '100%',
-    fontSize: '1rem',
-    fontWeight: 'bold',
-    border: '2px solid #6366f1',
+    flex: 1,
+    padding: '0.6rem 1rem',
+    minHeight: '44px',
+    fontSize: '0.9rem',
+    fontWeight: 600,
+    border: `1px solid ${theme.accentBorder}`,
     borderRadius: '8px',
-    background: 'rgba(99, 102, 241, 0.15)',
-    color: '#a5b4fc',
+    background: 'transparent',
+    color: theme.accentText,
     cursor: 'pointer',
+  },
+  potLine: {
+    margin: '0 0 1rem',
+    color: theme.muted,
+    fontSize: '0.8rem',
+    letterSpacing: '0.12em',
+    textTransform: 'uppercase',
+  },
+  potAmount: {
+    color: theme.warningText,
+    fontSize: '1.05rem',
+    fontWeight: 600,
+    letterSpacing: 0,
+    fontVariantNumeric: 'tabular-nums',
+    marginLeft: '0.35rem',
+  },
+  secondaryRow: {
+    display: 'flex',
+    gap: '0.5rem',
+    marginTop: '2.5rem',
+  },
+  eyebrow: {
+    color: theme.muted,
+    margin: '0 0 0.25rem',
+    fontSize: '0.75rem',
+    letterSpacing: '0.12em',
+    textTransform: 'uppercase',
+  },
+  headerRow: {
+    display: 'flex',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: '0.75rem',
+    marginBottom: '1rem',
+    textAlign: 'left',
+  },
+  stack: {
+    fontWeight: 600,
+    fontSize: '1rem',
+    margin: 0,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  dock: {
+    position: 'fixed',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 50,
+    padding: '0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom))',
+    background: theme.surface,
+    borderTop: `1px solid ${theme.border}`,
+    boxShadow: '0 -12px 32px rgba(0, 0, 0, 0.5)',
+    maxHeight: '75vh',
+    overflowY: 'auto',
   },
 };

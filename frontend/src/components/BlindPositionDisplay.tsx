@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { fetchBlinds } from '../api/client.ts';
 import { usePolling } from '../hooks/usePolling.ts';
+import { theme } from '../theme';
 
 export interface BlindPositionDisplayProps {
   gameId: number;
@@ -82,7 +83,7 @@ const styles: Record<string, CSSProperties> = {
   blindLevel: {
     color: '#fbbf24',
     fontSize: '0.85rem',
-    fontWeight: 'bold',
+    fontWeight: 600,
   },
   positions: {
     display: 'flex',
@@ -90,15 +91,15 @@ const styles: Record<string, CSSProperties> = {
     fontSize: '0.8rem',
   },
   posLabel: {
-    color: '#d1d5db',
+    color: theme.textSecondary,
     fontWeight: 'normal',
   },
   highlightLabel: {
     color: '#34d399',
-    fontWeight: 'bold',
+    fontWeight: 600,
     textShadow: '0 0 6px rgba(52,211,153,0.5)',
   },
   separator: {
-    color: '#6b7280',
+    color: theme.faint,
   },
 };

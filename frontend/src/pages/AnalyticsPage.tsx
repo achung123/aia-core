@@ -5,6 +5,7 @@ import { fetchLeaderboard } from '../api/client';
 import type { LeaderboardEntry } from '../api/types';
 import { usePlayerStore } from '../stores/playerStore';
 import { WinsDonutChart } from '../components/WinsDonutChart';
+import { theme } from '../theme';
 
 export function AnalyticsPage() {
   const playerName = usePlayerStore((state) => state.playerName);
@@ -82,32 +83,26 @@ export function AnalyticsPage() {
         <h2 style={styles.subheading}>Explore</h2>
         <div style={styles.cardGrid}>
           <Link to="/dealer" style={styles.card}>
-            <span style={styles.cardEmoji}>🃏</span>
             <span style={styles.cardLabel}>Dealer</span>
             <span style={styles.cardDesc}>Run a live game</span>
           </Link>
           <Link to="/player" style={styles.card}>
-            <span style={styles.cardEmoji}>👤</span>
             <span style={styles.cardLabel}>Game</span>
             <span style={styles.cardDesc}>Join a session</span>
           </Link>
           <Link to="/data" style={styles.card}>
-            <span style={styles.cardEmoji}>🎰</span>
             <span style={styles.cardLabel}>Game Sessions</span>
             <span style={styles.cardDesc}>Browse game sessions and recaps</span>
           </Link>
           <Link to="/head-to-head" style={styles.card}>
-            <span style={styles.cardEmoji}>⚔️</span>
             <span style={styles.cardLabel}>Head to Head</span>
             <span style={styles.cardDesc}>Compare two players</span>
           </Link>
           <Link to="/awards" style={styles.card}>
-            <span style={styles.cardEmoji}>🏆</span>
             <span style={styles.cardLabel}>Awards</span>
             <span style={styles.cardDesc}>Superlative awards and trophies</span>
           </Link>
           <Link to={playerName ? `/players/${playerName}` : '#'} style={styles.card}>
-            <span style={styles.cardEmoji}>📊</span>
             <span style={styles.cardLabel}>My Stats</span>
             <span style={styles.cardDesc}>View your performance stats</span>
           </Link>
@@ -127,27 +122,27 @@ const styles: Record<string, React.CSSProperties> = {
   },
   title: {
     fontSize: 'clamp(1.5rem, 6vw, 2.5rem)',
-    fontWeight: 700,
+    fontWeight: 600,
     marginBottom: '0.5rem',
-    color: '#f1f5f9',
+    color: theme.text,
     textAlign: 'center' as const,
   },
   subtitle: {
     fontSize: '1.1rem',
-    color: '#94a3b8',
+    color: theme.muted,
     marginBottom: '2rem',
     textAlign: 'center' as const,
   },
   heading: {
     fontSize: '1.75rem',
-    fontWeight: 700,
+    fontWeight: 600,
     color: '#fff',
     marginBottom: '1rem',
   },
   subheading: {
     fontSize: '1.25rem',
     fontWeight: 600,
-    color: '#e2e8f0',
+    color: theme.text,
     marginBottom: '0.75rem',
   },
   section: {
@@ -156,20 +151,20 @@ const styles: Record<string, React.CSSProperties> = {
   skeleton: {
     height: 80,
     borderRadius: 8,
-    background: 'linear-gradient(90deg, #1e1b4b 25%, #252250 50%, #1e1b4b 75%)',
+    background: `linear-gradient(90deg, ${theme.accentSurface} 25%, ${theme.raised} 50%, ${theme.accentSurface} 75%)`,
     animation: 'pulse 1.5s ease-in-out infinite',
   },
   table: {
     width: '100%',
     borderCollapse: 'collapse' as const,
-    background: '#16171d',
-    borderRadius: 12,
+    background: theme.bg,
+    borderRadius: 8,
     overflow: 'hidden',
   },
   th: {
     textAlign: 'left' as const,
     padding: '0.75rem clamp(0.35rem, 2vw, 1rem)',
-    color: '#94a3b8',
+    color: theme.muted,
     fontSize: '0.8rem',
     fontWeight: 600,
     textTransform: 'uppercase' as const,
@@ -180,11 +175,11 @@ const styles: Record<string, React.CSSProperties> = {
   },
   td: {
     padding: '0.65rem clamp(0.35rem, 2vw, 1rem)',
-    color: '#e2e8f0',
+    color: theme.text,
     fontSize: 'clamp(0.8rem, 2.5vw, 0.95rem)',
   },
   playerLink: {
-    color: '#818cf8',
+    color: theme.accentText,
     textDecoration: 'none',
     fontWeight: 500,
   },
@@ -199,11 +194,11 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: 'center',
     gap: '0.5rem',
     padding: '1.5rem 1rem',
-    background: 'linear-gradient(135deg, #1e1b4b, #252250)',
-    border: '1px solid #3730a3',
-    borderRadius: '14px',
+    background: theme.accentSurface,
+    border: `1px solid ${theme.accentBorder}`,
+    borderRadius: '8px',
     textDecoration: 'none',
-    color: '#f3f4f6',
+    color: theme.text,
     transition: 'transform 0.15s, box-shadow 0.15s',
   },
   cardEmoji: {
@@ -215,7 +210,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   cardDesc: {
     fontSize: '0.8rem',
-    color: '#94a3b8',
+    color: theme.muted,
     textAlign: 'center' as const,
   },
   leaderboardRow: {
@@ -230,13 +225,15 @@ const styles: Record<string, React.CSSProperties> = {
     overflowX: 'auto' as const,
   },
   donutWrap: {
-    flex: '0 1 320px',
+    flex: '1 1 280px',
+    maxWidth: '360px',
     minWidth: 0,
+    margin: '0 auto',
   },
   donutHeading: {
     fontSize: '1rem',
     fontWeight: 600,
-    color: '#e2e8f0',
+    color: theme.text,
     marginBottom: '0.5rem',
     textAlign: 'center' as const,
   },

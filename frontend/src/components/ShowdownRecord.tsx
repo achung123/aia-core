@@ -1,3 +1,4 @@
+import { theme } from '../theme';
 interface ShowdownRecordProps {
   player1Name: string;
   player2Name: string;
@@ -29,13 +30,13 @@ export function ShowdownRecord({
           justifyContent: 'space-between',
           alignItems: 'center',
           padding: '1rem',
-          background: '#f9fafb',
+          background: theme.surface,
           borderRadius: 8,
         }}
       >
         <div style={{ textAlign: 'center', flex: 1 }}>
-          <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{player1Name}</div>
-          <div data-testid="p1-wins" style={{ fontSize: '2rem', fontWeight: 800 }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: 600 }}>{player1Name}</div>
+          <div data-testid="p1-wins" style={{ fontSize: '2rem', fontWeight: 600 }}>
             {player1Wins}
           </div>
         </div>
@@ -45,8 +46,8 @@ export function ShowdownRecord({
         </div>
 
         <div style={{ textAlign: 'center', flex: 1 }}>
-          <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{player2Name}</div>
-          <div data-testid="p2-wins" style={{ fontSize: '2rem', fontWeight: 800 }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: 600 }}>{player2Name}</div>
+          <div data-testid="p2-wins" style={{ fontSize: '2rem', fontWeight: 600 }}>
             {player2Wins}
           </div>
         </div>
@@ -61,7 +62,7 @@ export function ShowdownRecord({
           borderRadius: 6,
           overflow: 'hidden',
           margin: '0.75rem 0',
-          background: '#e5e7eb',
+          background: theme.raisedHover,
         }}
       >
         <div
@@ -91,11 +92,11 @@ export function ShowdownRecord({
             padding: '0.5rem',
             fontWeight: 600,
             color: '#b45309',
-            background: '#fef3c7',
+            background: 'rgba(245, 158, 11, 0.14)',
             borderRadius: 6,
           }}
         >
-          🏆 {dominant} dominates this rivalry
+          {dominant} dominates this rivalry
         </div>
       )}
     </div>

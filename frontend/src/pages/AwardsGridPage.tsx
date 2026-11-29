@@ -6,6 +6,7 @@ import { useAwards } from '../hooks/useAnalytics';
 import { AwardCard } from '../components/AwardCard';
 import { fetchSessions } from '../api/client';
 import type { GameSessionListItem } from '../api/types';
+import { theme } from '../theme';
 
 export function AwardsGridPage() {
   const [selectedGameId, setSelectedGameId] = useState<number | undefined>(undefined);
@@ -34,7 +35,7 @@ export function AwardsGridPage() {
 
   return (
     <div style={styles.page}>
-      <h1 style={styles.heading}>🏆 Awards</h1>
+      <h1 style={styles.heading}>Awards</h1>
 
       <select
         data-testid="game-filter-select"
@@ -91,7 +92,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   heading: {
     fontSize: '1.75rem',
-    fontWeight: 700,
+    fontWeight: 600,
     color: '#fff',
     marginBottom: '1rem',
   },
@@ -118,7 +119,7 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'block',
   },
   empty: {
-    color: '#9ca3af',
+    color: theme.muted,
     textAlign: 'center',
     padding: '3rem 1rem',
     fontSize: '1rem',

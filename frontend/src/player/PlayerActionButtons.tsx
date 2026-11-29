@@ -3,6 +3,7 @@ import type React from 'react';
 import { recordPlayerAction } from '../api/client.ts';
 import { ChipPicker } from '../dealer/ChipPicker.tsx';
 import type { StreetEnum, ActionEnum } from '../api/types';
+import { theme } from '../theme';
 
 export interface PlayerActionButtonsProps {
   gameId: number;
@@ -201,18 +202,18 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '1rem',
     marginBottom: '0.5rem',
     fontSize: '0.95rem',
-    color: '#e2e8f0',
+    color: theme.text,
   },
   potLabel: {
-    fontWeight: 'bold',
+    fontWeight: 600,
     color: '#4ade80',
   },
   callLabel: {
-    fontWeight: 'bold',
+    fontWeight: 600,
     color: '#fbbf24',
   },
   minimumLabel: {
-    fontWeight: 'bold',
+    fontWeight: 600,
     color: '#93c5fd',
   },
   buttonRow: {
@@ -227,12 +228,12 @@ const styles: Record<string, React.CSSProperties> = {
     minWidth: '48px',
     padding: '0.75rem 1rem',
     fontSize: '1rem',
-    fontWeight: 'bold',
+    fontWeight: 600,
     border: 'none',
     borderRadius: '8px',
     cursor: 'pointer',
     color: '#ffffff',
-    backgroundColor: '#4b5563',
+    backgroundColor: theme.faint,
     WebkitTapHighlightColor: 'transparent',
   },
   foldBtn: {
@@ -242,6 +243,6 @@ const styles: Record<string, React.CSSProperties> = {
     backgroundColor: '#2563eb',
   },
   raiseBtn: {
-    backgroundColor: '#7c3aed',
+    backgroundColor: theme.accent,
   },
 };
